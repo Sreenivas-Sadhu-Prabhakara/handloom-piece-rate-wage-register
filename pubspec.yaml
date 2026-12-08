@@ -1,0 +1,23 @@
+name: handloom_wage_register
+description: "Piece-rate wage register for master weavers: weavers with e-Shram/Pehchan IDs, yarn issue, pieces received, advances, net dues and payment slips. Offline."
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.12.1
+
+# Each dependency does something the app cannot do itself; see the README.
+dependencies:
+  flutter:
+    sdk: flutter
+  shared_preferences: ^2.5.6
+  share_plus: ^13.3.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

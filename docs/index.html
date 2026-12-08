@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Handloom piece-rate wage register app for master weavers · Open MSME</title>
+<meta name="description" content="Free offline Android app for master weavers and handloom societies: register weavers with e-Shram and Pehchan IDs, issue yarn, receive sarees and fabric, net off advances, and print a piece-rate payment slip. Data stays on the phone.">
+<meta name="color-scheme" content="light dark">
+<meta property="og:title" content="Handloom piece-rate wage register app for master weavers">
+<meta property="og:description" content="Replaces the master weaver's diary: yarn out, pieces in, advances, net dues and a printable wage slip for every home-based weaver. No account, no cloud.">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<script src="assets/theme-init.js"></script>
+</head>
+<body>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="./">
+      <span class="dot"></span>
+      <b>Open MSME</b>
+      <span class="tag">handloom wage register</span>
+    </a>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" data-themer type="button">Theme</button>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="wrap">
+      <div class="eyebrow">Textiles &amp; handloom · India</div>
+      <h1>Handloom piece-rate wage register app for master weavers</h1>
+      <p class="lede">A master weaver gives out yarn and cash advances to dozens of home-based weavers and pays them by the saree or the metre &mdash; all from a diary that nobody else can read. This app keeps that diary properly: who has how much yarn, what came back, what is owed after the advance, and a slip for every payment.</p>
+      <div class="who">
+        <span class="pill">Master weavers, handloom societies, powerloom owners with outworkers</span>
+        <span class="pill reg">e-Shram UAN</span>
+        <span class="pill reg">Pehchan weaver ID</span>
+        <span class="pill reg">Minimum-wage check</span>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <section class="card">
+      <div class="prose">
+        <h2>What it does</h2>
+        <p><strong>Registers each weaver</strong> with their village, phone, 12-digit <strong>e-Shram UAN</strong> and <strong>Pehchan</strong> handloom weaver ID. The UAN is checked for shape and printed masked on slips (<code>XXXX XXXX 9012</code>); two weavers cannot share one.</p>
+        <p><strong>Keeps a list of designs</strong> with their piece rate &mdash; per saree or per metre &mdash; and, optionally, how much yarn one unit takes and how many loom days it takes.</p>
+        <p><strong>Writes the register</strong>: yarn issued and returned, pieces received (with a deduction and reason for a defective lot), and cash advances. The rate is copied onto each receipt, so changing a rate later never rewrites what was already earned.</p>
+        <p><strong>Computes what is due</strong>: rate &times; quantity for every unpaid lot, less quality deductions, less advance recovery &mdash; capped at a percentage of earnings you set &mdash; and shows the advance still owed and the yarn still with the weaver.</p>
+        <p><strong>Records the payment and prints a slip</strong> with a running slip number, every lot, the deductions, the net in figures and in words, and lines for both signatures. Paid lines are locked; the slip can be reprinted exactly as it was.</p>
+        <p><strong>Checks piece rates against a daily minimum wage</strong> that you enter: a design paid ₹1,800 that takes 4.5 loom days pays ₹400 a day, and the app says whether that is above or below your figure and what rate would meet it.</p>
+
+        <h2>Worked example</h2>
+        <p>Lakshmi is given 2.000&nbsp;kg of silk yarn and a ₹3,000 advance. She hands in 2 silk sarees (₹1,800 each, 0.450&nbsp;kg yarn and 4.5 loom days per saree; ₹100 held back for a weft float) and 12.25&nbsp;m of cotton fabric (₹45.50/m, 0.080&nbsp;kg and 0.25 days per metre).</p>
+        <ul>
+          <li>Gross: ₹3,600.00 + ₹557.38 (12.25 &times; ₹45.50 = ₹557.375, rounded half-up) = <strong>₹4,157.38</strong></li>
+          <li>Earned after the ₹100 deduction: <strong>₹4,057.38</strong></li>
+          <li>Advance recovery allowed at a 50% cap: up to ₹2,028.69; the master weaver chooses <strong>₹2,000.00</strong></li>
+          <li>Net paid: <strong>₹2,057.38</strong>; advance still owed: ₹1,000.00</li>
+          <li>Yarn with Lakshmi: 2.000 &minus; 2 &times; 0.450 &minus; 12.25 &times; 0.080 = <strong>0.120&nbsp;kg</strong></li>
+          <li>Standard loom days: 9.00 + 3.06 = 12.06, so about ₹336.43 a day &mdash; flagged if the minimum you entered is higher. (The minimum wage here is your figure, not a value the app supplies.)</li>
+        </ul>
+        <p>The slip the app produces for that payment:</p>
+<pre><code>PIECE-RATE WAGE SLIP            No. 000001
+Sri Handlooms
+Date                            2026-12-08
+------------------------------------------
+Weaver: Lakshmi
+Village: Pochampally
+e-Shram UAN: XXXX XXXX 9012
+Pehchan ID: PH-2023-0042
+------------------------------------------
+2026-12-02  Silk saree
+  2 pieces x ₹1,800.00           ₹3,600.00
+  less: weft float                -₹100.00
+2026-12-05  Cotton fabric
+  12.25 metres x ₹45.50            ₹557.38
+------------------------------------------
+Gross wages                      ₹4,157.38
+Quality deductions                -₹100.00
+Advance recovered               -₹2,000.00
+==========================================
+NET PAID (Cash)                  ₹2,057.38
+Rupees two thousand fifty-seven and thirty-eight paise only
+==========================================
+Advance before                   ₹3,000.00
+Advance still owed               ₹1,000.00
+Yarn with weaver                  0.120 kg
+
+Received by: ____________
+Paid by:     ____________</code></pre>
+        <p>Names and IDs in this example are made up.</p>
+
+        <h2>The rules it works with</h2>
+        <ul>
+          <li><strong>e-Shram</strong> (Ministry of Labour and Employment) &mdash; the 12-digit UAN is recorded and shape-checked. The app does not register anyone or look anything up on the portal.</li>
+          <li><strong>Pehchan</strong> card for handloom weavers (Office of the Development Commissioner for Handlooms) &mdash; recorded as printed on the card; no format is assumed.</li>
+          <li><strong>Minimum Wages Act, 1948 / Code on Wages, 2019</strong> &mdash; minimum rates are notified by each state and differ by work and zone, so the daily minimum is a figure you enter (<em>check current rules</em>). The app only compares.</li>
+          <li><strong>Limits on deductions and advance recovery</strong> &mdash; the share of a payment that may go to the advance is a setting (50% by default). Check the rules that apply to your weavers.</li>
+          <li><strong>Handloom welfare schemes</strong> (for example the Handloom Weavers&rsquo; Comprehensive Welfare Scheme) &mdash; the weaver roll export lists each weaver with their IDs for an enrolment drive. The app does not decide eligibility.</li>
+        </ul>
+
+        <h2>Build &amp; run</h2>
+        <p>Flutter 3.44 or newer with Dart 3.12. Connect an Android phone, or start an emulator:</p>
+<pre><code>git clone https://github.com/sreenivas-sadhu-prabhakara/handloom-piece-rate-wage-register.git
+cd handloom-piece-rate-wage-register
+
+flutter pub get
+flutter run                 # on a connected phone or emulator
+
+flutter test                # wage, advance, yarn, slip and export rules
+flutter analyze
+
+flutter build apk --release</code></pre>
+
+        <h2>What it stores</h2>
+        <p>One JSON document on the phone. No account, no server, no sync, no analytics, and no network calls. The released Android app asks for no permissions. Export the weaver roll and the full register as CSV from settings &mdash; that is your backup.</p>
+      </div>
+
+      <h2>Features</h2>
+      <div class="featgrid">
+        <div class="feat"><h3>Weaver roll with IDs</h3><p>e-Shram UAN and Pehchan ID per weaver, masked on slips, exportable for welfare-scheme drives.</p></div>
+        <div class="feat"><h3>Yarn accounted for</h3><p>Issued, returned and consumed by each design's norm &mdash; so you can see who is holding yarn.</p></div>
+        <div class="feat"><h3>Pieces or metres</h3><p>Per-saree or per-metre rates, with exact paise arithmetic and defect deductions per lot.</p></div>
+        <div class="feat"><h3>Advances netted fairly</h3><p>Recovery capped at the share you set, and lowerable at payment time.</p></div>
+        <div class="feat"><h3>Numbered slips</h3><p>Plain text that prints on a thermal roll or goes out by WhatsApp. Reprints match the original.</p></div>
+        <div class="feat"><h3>Minimum-wage check</h3><p>Each design's rate, and each payment, compared with the daily minimum you enter.</p></div>
+      </div>
+
+      <div class="note">
+        <p><strong>What this app does not do.</strong> No cloud sync or backup: the register lives on one phone. It does not register weavers on e-Shram or any scheme, does not verify IDs online, does not know your state&rsquo;s minimum wage, and does not compute PF, ESI, bonus, gratuity or tax. It does not print directly &mdash; share the slip to a printer app. Payments cannot be undone; correct them with a new line. The interface is English only.</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>
