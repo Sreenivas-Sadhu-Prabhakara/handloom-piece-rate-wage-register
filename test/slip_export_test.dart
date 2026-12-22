@@ -10,7 +10,7 @@ void main() {
   final r0 = workedExample();
   final r = recordPayment(
     r0,
-    settle(r0, 'w1', recoveryPaise: 200000),
+    settle(r0, 'w1', recoveryPaise: 197869),
     paymentId: 'pay1',
     date: '2026-12-08',
   );
@@ -28,15 +28,15 @@ void main() {
     expect(slip, contains('12.25 metres x ₹45.50'));
     expect(slip, contains('less: weft float'));
     expect(slip, contains('₹4,157.38'));
-    expect(slip, contains('-₹2,000.00'));
+    expect(slip, contains('-₹1,978.69'));
     expect(slip, contains('NET PAID (Cash)'));
-    expect(slip, contains('₹2,057.38'));
+    expect(slip, contains('₹2,078.69'));
     expect(
       slip,
-      contains('Rupees two thousand fifty-seven and thirty-eight paise only'),
+      contains('Rupees two thousand seventy-eight and sixty-nine paise only'),
     );
     expect(slip, contains('Advance still owed'));
-    expect(slip, contains('₹1,000.00'));
+    expect(slip, contains('₹1,021.31'));
     expect(slip, contains('0.120 kg'));
   });
 
@@ -54,7 +54,7 @@ void main() {
     expect(lines.first, startsWith('name,village,phone,e_shram_uan'));
     expect(
       lines[1],
-      'Lakshmi,Pochampally,,123456789012,PH-2023-0042,2057.38,0.00,1000.00,0.120',
+      'Lakshmi,Pochampally,,123456789012,PH-2023-0042,2078.69,0.00,1021.31,0.120',
     );
   });
 
@@ -62,7 +62,7 @@ void main() {
     final lines = registerLinesCsv(r).trim().split('\r\n');
     expect(lines.length, 1 + r.entries.length);
     expect(lines.last, contains('payment'));
-    expect(lines.last, contains('2057.38'));
+    expect(lines.last, contains('2078.69'));
     expect(lines[3], contains('weft float'));
   });
 

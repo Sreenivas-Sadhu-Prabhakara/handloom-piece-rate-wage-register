@@ -19,6 +19,7 @@ class Settlement {
     required this.maxRecoveryPaise,
     required this.recoveryPaise,
     required this.standardDaysCenti,
+    this.deductionOverCapPaise = 0,
   });
 
   final String weaverId;
@@ -36,7 +37,7 @@ class Settlement {
   final int advanceOutstandingPaise;
 
   /// The most of this payment that may go to the advance: the lesser of the
-  /// advance owed and the recovery cap applied to [earnedPaise].
+  /// advance owed and what the cap on [grossPaise] leaves after deductions.
   final int maxRecoveryPaise;
 
   /// What this payment actually recovers.
@@ -45,6 +46,10 @@ class Settlement {
   /// Loom days the lots represent by their designs' norms, in hundredths;
   /// `0` when any design has no norm set.
   final int standardDaysCenti;
+
+  /// How far [deductionPaise] alone passes the cap. The deductions are not
+  /// lowered here: the user is told to carry this much to a later payment.
+  final int deductionOverCapPaise;
 
   int get earnedPaise => grossPaise - deductionPaise;
   int get netPaise => earnedPaise - recoveryPaise;
@@ -72,14 +77,13 @@ Settlement settle(Register register, String weaverId, {int? recoveryPaise}) {
     if (r.daysPerUnitCenti <= 0) daysKnown = false;
     days += r.standardDaysCenti;
   }
-  final earned = gross - deduction;
   final owed = register.advanceOutstanding(weaverId);
   final capPercent = register.settings.maxRecoveryPercent.clamp(0, 100);
   // Floor, so the cap is never exceeded by a rounding paisa.
-  final capByEarnings = earned * capPercent ~/ 100;
-  final maxRecovery = owed <= 0
+  final leftUnderCap = gross * capPercent ~/ 100 - deduction;
+  final maxRecovery = owed <= 0 || leftUnderCap <= 0
       ? 0
-      : (owed < capByEarnings ? owed : capByEarnings);
+      : (owed < leftUnderCap ? owed : leftUnderCap);
   final recovery = recoveryPaise ?? maxRecovery;
   if (recovery < 0) {
     throw const RegisterException('Recovery cannot be negative.');
@@ -88,7 +92,8 @@ Settlement settle(Register register, String weaverId, {int? recoveryPaise}) {
     throw RegisterException(
       owed <= 0
           ? 'There is no advance to recover.'
-          : 'At most $capPercent% of what was earned can go to the advance.',
+          : 'Deductions and advance together can take at most $capPercent% '
+                'of the gross wages.',
     );
   }
   return Settlement(
@@ -100,6 +105,7 @@ Settlement settle(Register register, String weaverId, {int? recoveryPaise}) {
     maxRecoveryPaise: maxRecovery,
     recoveryPaise: recovery,
     standardDaysCenti: daysKnown ? days : 0,
+    deductionOverCapPaise: leftUnderCap < 0 ? -leftUnderCap : 0,
   );
 }
 

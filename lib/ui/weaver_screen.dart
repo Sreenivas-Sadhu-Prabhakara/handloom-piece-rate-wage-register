@@ -115,6 +115,14 @@ class WeaverScreen extends StatelessWidget {
               ),
             ),
           ),
+          if (s.deductionOverCapPaise > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: DeductionOverCapWarning(
+                overPaise: s.deductionOverCapPaise,
+                capPercent: r.settings.maxRecoveryPercent,
+              ),
+            ),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,

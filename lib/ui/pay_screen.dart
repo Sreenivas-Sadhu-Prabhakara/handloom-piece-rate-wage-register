@@ -120,14 +120,33 @@ class _PayScreenState extends State<PayScreen> {
             ),
           ),
         ),
+        if (full.deductionOverCapPaise > 0)
+          DeductionOverCapWarning(
+            overPaise: full.deductionOverCapPaise,
+            capPercent: r.settings.maxRecoveryPercent,
+          ),
+        if (HighCapNotice.isNeeded(r.settings))
+          HighCapNotice(
+            onUseLegal: () {
+              if (!mounted) return;
+              setState(
+                () => recoveryField.text = paiseToDecimal(
+                  settle(store.register, widget.weaverId).maxRecoveryPaise,
+                ),
+              );
+            },
+          ),
         if (full.advanceOutstandingPaise > 0)
           TextField(
             controller: recoveryField,
             decoration: InputDecoration(
               labelText: 'Advance to recover now, ₹',
               helperText:
-                  'At most ${formatRupees(full.maxRecoveryPaise)} '
-                  '(${r.settings.maxRecoveryPercent}% of earnings, set in settings)',
+                  'At most ${formatRupees(full.maxRecoveryPaise)}. Deductions '
+                  'and advance together stay within '
+                  '${r.settings.maxRecoveryPercent}% of gross wages (set in '
+                  'settings).',
+              helperMaxLines: 4,
               errorText: recoveryError,
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),

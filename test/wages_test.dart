@@ -16,20 +16,21 @@ void main() {
       expect(s.earnedPaise, 405738);
     });
 
-    test('recovery is capped at 50% of earnings by default', () {
+    test('deductions and recovery together stop at 50% of gross wages', () {
       expect(s.advanceOutstandingPaise, 300000);
-      expect(s.maxRecoveryPaise, 202869); // floor(405738 / 2)
-      expect(s.recoveryPaise, 202869);
-      expect(s.netPaise, 202869);
-      expect(s.advanceAfterPaise, 97131);
+      expect(s.maxRecoveryPaise, 197869); // floor(415738 / 2) - 10000
+      expect(s.recoveryPaise, 197869);
+      expect(s.netPaise, 207869); // half of the gross wages
+      expect(s.advanceAfterPaise, 102131);
+      expect(s.deductionOverCapPaise, 0);
     });
 
     test('the user may recover less, never more', () {
-      final less = settle(r, 'w1', recoveryPaise: 200000);
-      expect(less.netPaise, 205738);
-      expect(less.advanceAfterPaise, 100000);
+      final less = settle(r, 'w1', recoveryPaise: 190000);
+      expect(less.netPaise, 215738);
+      expect(less.advanceAfterPaise, 110000);
       expect(
-        () => settle(r, 'w1', recoveryPaise: 202870),
+        () => settle(r, 'w1', recoveryPaise: 197870),
         throwsA(isA<RegisterException>()),
       );
       expect(
@@ -58,6 +59,70 @@ void main() {
     expect(s.advanceAfterPaise, 0);
   });
 
+  group('quality deductions against the 50% cap', () {
+    // One saree at ₹1,800: the cap is ₹900.
+    Settlement withDeduction(int paise, {int advance = 100000}) => settle(
+      const Register()
+          .withWeaver(lakshmi)
+          .withEntry(
+            Advance(
+              id: 'a',
+              weaverId: 'w1',
+              date: '2026-12-01',
+              amountPaise: advance,
+            ),
+          )
+          .withEntry(receiptOf(saree, 100, id: 'r', deductionPaise: paise)),
+      'w1',
+    );
+
+    test('one paisa under, at and over the cap', () {
+      expect(withDeduction(89999).recoveryPaise, 1);
+      expect(withDeduction(89999).netPaise, 90000);
+      expect(withDeduction(90000).recoveryPaise, 0);
+      expect(withDeduction(90000).netPaise, 90000);
+      expect(withDeduction(90000).deductionOverCapPaise, 0);
+      expect(withDeduction(90001).recoveryPaise, 0);
+      expect(withDeduction(90001).deductionOverCapPaise, 1);
+    });
+
+    test('moving the excess to an advance pays exactly half', () {
+      final over = withDeduction(120000);
+      expect(over.deductionOverCapPaise, 30000);
+      expect(over.netPaise, 60000);
+      final fixed = withDeduction(90000, advance: 130000);
+      expect(fixed.deductionOverCapPaise, 0);
+      expect(fixed.netPaise, 90000);
+      expect(fixed.advanceAfterPaise, 130000);
+    });
+  });
+
+  test('a payment saved under the old cap opens and reprints unchanged', () {
+    // Written by the published version: ₹100 deducted, then 50% of the rest.
+    final json = workedExample().toJson();
+    (json['entries']! as List).add({
+      'type': 'payment',
+      'id': 'old',
+      'weaverId': 'w1',
+      'date': '2026-12-08',
+      'note': '',
+      'slipNo': 1,
+      'receiptIds': ['rc1', 'rc2'],
+      'grossPaise': 415738,
+      'deductionPaise': 10000,
+      'recoveryPaise': 202869,
+      'netPaise': 202869,
+      'mode': 'cash',
+    });
+    final r = Register.fromJson(json);
+    expect(r.advanceOutstanding('w1'), 97131);
+    final again = settlementOf(r, r.entryById('old')! as Payment);
+    expect(again.recoveryPaise, 202869);
+    expect(again.netPaise, 202869);
+    expect(again.advanceAfterPaise, 97131);
+    expect(r.toJson(), json);
+  });
+
   test('no advance, no recovery', () {
     final r = const Register()
         .withWeaver(lakshmi)
@@ -73,7 +138,7 @@ void main() {
 
   group('recording a payment', () {
     final r0 = workedExample();
-    final s = settle(r0, 'w1', recoveryPaise: 200000);
+    final s = settle(r0, 'w1', recoveryPaise: 190000);
     final r1 = recordPayment(
       r0,
       s,
@@ -86,15 +151,15 @@ void main() {
     test('writes the slip and advances the slip number', () {
       expect(p.slipNo, 1);
       expect(p.receiptIds, ['rc1', 'rc2']);
-      expect(p.netPaise, 205738);
-      expect(p.recoveryPaise, 200000);
+      expect(p.netPaise, 215738);
+      expect(p.recoveryPaise, 190000);
       expect(r1.settings.nextSlipNo, 2);
     });
 
     test('settles the lots and reduces the advance', () {
       expect(r1.unpaidReceipts('w1'), isEmpty);
-      expect(r1.advanceOutstanding('w1'), 100000);
-      expect(r1.totalPaid('w1'), 205738);
+      expect(r1.advanceOutstanding('w1'), 110000);
+      expect(r1.totalPaid('w1'), 215738);
       expect(settle(r1, 'w1').netPaise, 0);
     });
 
@@ -140,8 +205,8 @@ void main() {
           .withEntry(receiptOf(saree, 100, id: 'rc3'));
       final again = settlementOf(later, p);
       expect(again.advanceOutstandingPaise, 300000);
-      expect(again.advanceAfterPaise, 100000);
-      expect(again.netPaise, 205738);
+      expect(again.advanceAfterPaise, 110000);
+      expect(again.netPaise, 215738);
       expect(again.receipts.length, 2);
     });
   });

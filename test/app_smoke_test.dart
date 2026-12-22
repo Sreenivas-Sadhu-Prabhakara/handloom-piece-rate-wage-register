@@ -5,13 +5,19 @@ import 'package:handloom_wage_register/data/register_store.dart';
 import 'package:handloom_wage_register/domain/register.dart';
 import 'package:handloom_wage_register/main.dart';
 
+import 'fixtures.dart';
+
 /// Runs the real widget tree over a register held in memory: a design, a
 /// weaver, an advance, a lot of pieces, a payment and its slip.
-Future<RegisterStore> pumpApp(WidgetTester tester) async {
-  tester.view.physicalSize = const Size(360, 1000);
+Future<RegisterStore> pumpApp(
+  WidgetTester tester, {
+  Register initial = Register.empty,
+  double height = 1000,
+}) async {
+  tester.view.physicalSize = Size(360, height);
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.reset);
-  final store = RegisterStore(RegisterRepository.unavailable());
+  final store = RegisterStore(RegisterRepository.unavailable(), initial);
   await tester.pumpWidget(WageRegisterApp(store: store));
   await tester.pumpAndSettle();
   return store;
@@ -94,5 +100,73 @@ void main() {
     expect(p.netPaise, 260000);
     expect(p.recoveryPaise, 100000);
     expect(store.register.advanceOutstanding(p.weaverId), 0);
+  });
+
+  for (final scale in [1.0, 1.3]) {
+    testWidgets('a saved limit over 50% is named and changed on a tap, '
+        'text x$scale', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      final store = await pumpApp(
+        tester,
+        height: 2400,
+        initial: workedExample().copyWith(
+          settings: const Settings(maxRecoveryPercent: 70),
+        ),
+      );
+      await tapText(tester, 'Lakshmi');
+      await tapText(tester, 'Pay and print slip');
+      // 70% of ₹4,157.38 less ₹100 = ₹2,810.16, still the saved choice.
+      expect(find.text('2810.16'), findsOneWidget);
+      expect(find.textContaining('Your saved limit is 70%'), findsOneWidget);
+      expect(store.register.settings.maxRecoveryPercent, 70);
+
+      await tapText(tester, 'Use 50%');
+      expect(store.register.settings.maxRecoveryPercent, 50);
+      expect(find.textContaining('Your saved limit'), findsNothing);
+      expect(find.text('1978.69'), findsOneWidget);
+      expect(find.text('Pay ₹2,078.69'), findsOneWidget);
+    });
+  }
+
+  testWidgets('settings names a saved limit over 50% and takes 50%', (
+    tester,
+  ) async {
+    final store = await pumpApp(
+      tester,
+      height: 2400,
+      initial: workedExample().copyWith(
+        settings: const Settings(maxRecoveryPercent: 100),
+      ),
+    );
+    await tester.tap(find.byTooltip('Settings and export'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Your saved limit is 100%'), findsOneWidget);
+    await tapText(tester, 'Use 50%');
+    expect(store.register.settings.maxRecoveryPercent, 50);
+    expect(find.textContaining('Your saved limit'), findsNothing);
+    expect(find.widgetWithText(TextField, '50'), findsOneWidget);
+  });
+
+  testWidgets('deductions over the limit are called out before paying', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      height: 2400,
+      initial: const Register()
+          .withWeaver(lakshmi)
+          .withEntry(receiptOf(saree, 100, id: 'r', deductionPaise: 120000)),
+    );
+    await tapText(tester, 'Lakshmi');
+    expect(
+      find.textContaining('Quality deductions alone are ₹300.00 over the 50%'),
+      findsOneWidget,
+    );
+    await tapText(tester, 'Pay and print slip');
+    expect(
+      find.textContaining('Quality deductions alone are ₹300.00 over the 50%'),
+      findsOneWidget,
+    );
   });
 }

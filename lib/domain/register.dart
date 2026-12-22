@@ -55,13 +55,26 @@ enum PaymentMode {
   );
 }
 
+/// The most that may come off an employee's wages in one wage period, as a
+/// percentage of those wages: every deduction and advance recovery together.
+/// What is over it waits for a later period.
+///
+/// Code on Wages, 2019, section 18(3) and (4), in force since 21 November
+/// 2025. The Payment of Wages Act, 1936, section 7(3), had the same 50% before
+/// that (75% where part went to a co-operative society), so the date of a
+/// payment does not change it.
+/// https://www.taxmann.com/post/blog/wages-central-rules-2026-code-on-wages-chapter-wise-guide/
+const int legalDeductionCapPercent = 50;
+const String legalDeductionCapSource =
+    'Code on Wages, 2019, section 18, in force since 21 November 2025';
+
 /// The register-wide parameters. Every legal number here is entered by the
 /// user, because it varies by state and changes by notification.
 class Settings {
   const Settings({
     this.unitName = '',
     this.minDailyWagePaise = 0,
-    this.maxRecoveryPercent = 50,
+    this.maxRecoveryPercent = legalDeductionCapPercent,
     this.nextSlipNo = 1,
   });
 
@@ -73,9 +86,9 @@ class Settings {
   /// and the minimum-wage check is skipped.
   final int minDailyWagePaise;
 
-  /// The most of one payment that may go to recovering advances, as a
-  /// percentage of what the weaver earned in it. A user choice, defaulting to
-  /// 50; check the rules that apply to you.
+  /// The most of one payment's gross wages that quality deductions and advance
+  /// recovery together may take, in percent. Defaults to the limit for
+  /// employees; the user may set another for self-employed weavers.
   final int maxRecoveryPercent;
 
   /// The number the next payment slip will carry.
@@ -105,7 +118,7 @@ class Settings {
     minDailyWagePaise: _int(j['minDailyWagePaise']),
     maxRecoveryPercent: _int(
       j['maxRecoveryPercent'],
-      fallback: 50,
+      fallback: legalDeductionCapPercent,
     ).clamp(0, 100),
     nextSlipNo: _int(j['nextSlipNo'], fallback: 1),
   );

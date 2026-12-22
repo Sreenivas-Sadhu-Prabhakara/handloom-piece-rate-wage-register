@@ -18,8 +18,10 @@ Part of [Open MSME](https://sreenivas-sadhu-prabhakara.github.io/openmsme/) · e
   its reason), cash advances, payments. The rate, yarn norm and loom days are copied onto each
   receipt, so a later rate change never rewrites earned wages.
 - **Dues** — rate × quantity for every unpaid lot (exact paise, half-up rounding), less
-  quality deductions, less advance recovery capped at a percentage of earnings that you set;
-  the user may recover less at payment time, never more.
+  quality deductions, less advance recovery. Deductions and recovery together stop at a
+  percentage of the gross wages that you set (50% by default, the limit for employees); the
+  user may recover less at payment time, never more. Where the deductions alone pass the
+  limit, the app says by how much and how to carry the rest to a later payment.
 - **Payment slip** — running slip number, every lot, deductions, net in figures and in words,
   advance before and after, yarn still with the weaver, signature lines. Plain 42-column text
   that prints on a 58 mm thermal roll or goes out through the share sheet. Paid lines lock, and
@@ -31,8 +33,9 @@ Part of [Open MSME](https://sreenivas-sadhu-prabhakara.github.io/openmsme/) · e
 
 Worked example (also on the explainer page and in `test/fixtures.dart`): 2 silk sarees at
 ₹1,800 (₹100 defect deduction) + 12.25 m cotton at ₹45.50 = ₹4,157.38 gross, ₹4,057.38 earned;
-₹2,000 of a ₹3,000 advance recovered; **₹2,057.38 paid**, ₹1,000 still owed, 0.120 kg yarn
-still with the weaver.
+deductions and recovery may take ₹2,078.69 together (50% of gross), so ₹1,978.69 of a ₹3,000
+advance is recovered; **₹2,078.69 paid**, ₹1,021.31 still owed, 0.120 kg yarn still with the
+weaver.
 
 ## Who it's for
 
@@ -46,11 +49,19 @@ cheap Android phone at a workshop table: large type, no account, no setup beyond
 | --- | --- | --- |
 | **e-Shram** (Ministry of Labour and Employment) | Records the 12-digit UAN, checks it is 12 digits, prevents duplicates, masks it on slips | Registration and verification on the e-Shram portal |
 | **Pehchan** card for handloom weavers (Office of the Development Commissioner for Handlooms) | Records the ID as printed (letters, digits, `/`, `-`, up to 30 characters) | Checking the card is genuine |
-| **Minimum Wages Act, 1948 / Code on Wages, 2019** — state-notified minimum wages | Compares each piece rate (and each payment) per standard loom day with your figure; computes the rate that meets it | Entering the current notified daily rate for your state and category — **check current rules** |
-| Limits on wage deductions and advance recovery | Caps recovery at a user-set percentage of earnings (default 50%) and never exceeds the advance owed | Setting the percentage that applies — **check current rules** |
+| **Code on Wages, 2019**, sections 5–9 — minimum wages, notified by each state; in force since 21 November 2025, when it replaced the Minimum Wages Act, 1948 ([Wages (Central) Rules, 2026](https://prsindia.org/files/bills_acts/bills_parliament/2026/Wages_Rules_2026.pdf); [repeal](https://www.cyrilshroff.com/wp-content/uploads/2026/05/Client-Alert-Labour-Codes-Implementation-of-Rules.pdf)) | Compares each piece rate (and each payment) per standard loom day with your figure; computes the rate that meets it | Entering the current notified daily rate for your state and category — **check current rules** |
+| **Code on Wages, 2019**, section 18 — all deductions in a wage period, advance recovery included, take at most **50%** of that period's wages; the excess waits for later periods. In force since 21 November 2025 ([source](https://www.taxmann.com/post/blog/wages-central-rules-2026-code-on-wages-chapter-wise-guide/)) | Treats each payment as one wage period: quality deductions plus recovery stop at 50% of its gross wages. Warns when the deductions alone pass it. Points out a saved limit above 50% and offers 50% on one tap | Whether your weavers are employees. This limit is for employees; a self-employed outworker is not covered by it, and the percentage can be changed in settings |
 | Handloom welfare schemes (e.g. Handloom Weavers' Comprehensive Welfare Scheme) | Exports the weaver roll with IDs for an enrolment drive | Eligibility and enrolment |
 
-No section numbers, form numbers or rates are built in: every legal figure is a parameter.
+The 50% limit is the only legal figure built in, as a default you can change
+(`legalDeductionCapPercent` in `lib/domain/register.dart`). The Payment of Wages Act, 1936,
+section 7(3), already had the same 50% before 21 November 2025 (75% where part went to a
+co-operative society; [text](https://www.advocatekhoj.com/library/bareacts/paymentofwages/7.php)),
+so the limit does not depend on the date of the payment. Rules checked on 22 December 2026.
+
+**Changed on 22 December 2026:** earlier versions took quality deductions off first and then
+allowed 50% of *what was left* for the advance, so a weaver could be paid less than half of the
+wages earned. Payments already recorded keep their figures and reprint as they were.
 
 ## Install and run
 
@@ -93,8 +104,9 @@ user's own printer, chat or mail app). Nothing else at runtime.
   separate key rather than overwritten.
 - **No online checks.** It does not register anyone on e-Shram or any scheme and cannot verify
   a UAN or Pehchan ID.
-- **No built-in legal rates.** It does not know any state's minimum wage or the recovery limit
-  that applies to your weavers; both are your inputs. The minimum-wage check is an indication
+- **No built-in minimum wage.** It does not know any state's rate; that is your input. It does
+  not decide whether a weaver is an employee or self-employed, and does not check whether a
+  quality deduction is allowed at all, or the notice it needs. The minimum-wage check is an indication
   based on the loom-days norm you set, not a legal determination.
 - **Not payroll.** No PF, ESI, bonus, gratuity, TDS or GST.
 - **No direct printing.** Slips are shared to a printer app (or copied); there is no printer
@@ -104,8 +116,9 @@ user's own printer, chat or mail app). Nothing else at runtime.
 - **Pieces are whole; metres take two decimals; yarn takes grams.** Rounding is half-up to the
   paisa on rate × quantity; the recovery cap is rounded down so it is never exceeded.
 - **One master weaver per phone, English interface, Android only** (iOS was not built or tested).
-- Calls made while building: the deduction/recovery cap default of 50% is a conservative
-  starting value, not a statement of law; Pehchan IDs are not format-checked because the card
+- **Deductions over the limit are not split for you.** The app warns; you lower the deduction on
+  the lot and enter the rest as an advance, which later payments then recover.
+- Calls made while building: Pehchan IDs are not format-checked because the card
   format could not be confirmed.
 
 MIT licensed.

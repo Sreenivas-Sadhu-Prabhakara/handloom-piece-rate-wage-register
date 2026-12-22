@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
+import '../domain/money.dart';
 import '../domain/register.dart';
+import 'app_scope.dart';
 
 void showMessage(BuildContext context, String text) {
   ScaffoldMessenger.of(context)
@@ -125,6 +127,79 @@ class FormPage extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
           child: FilledButton(onPressed: onSave, child: Text(saveLabel)),
+        ),
+      ),
+    );
+  }
+}
+
+/// Shown when quality deductions alone pass the cap. The app does not lower
+/// them itself: which lot to change is the user's decision.
+class DeductionOverCapWarning extends StatelessWidget {
+  const DeductionOverCapWarning({
+    required this.overPaise,
+    required this.capPercent,
+    super.key,
+  });
+
+  final int overPaise;
+  final int capPercent;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    'Quality deductions alone are ${formatRupees(overPaise)} over the '
+    '$capPercent% limit on gross wages. For an employee, that part must wait '
+    'for a later payment ($legalDeductionCapSource). Before paying: delete the '
+    'lot and receive it again with a deduction ${formatRupees(overPaise)} '
+    'lower (spread it if there are several), then enter '
+    '${formatRupees(overPaise)} as an advance so it is recovered later.',
+    style: TextStyle(color: Theme.of(context).colorScheme.error),
+  );
+}
+
+/// Shown while the saved limit is above the one for employees, with one
+/// button to take the legal one. Nothing changes until it is pressed.
+/// Callers show it only while [isNeeded].
+class HighCapNotice extends StatelessWidget {
+  const HighCapNotice({required this.onUseLegal, super.key});
+
+  static bool isNeeded(Settings s) =>
+      s.maxRecoveryPercent > legalDeductionCapPercent;
+
+  /// Called after the new limit is stored, when this notice may be gone.
+  final VoidCallback onUseLegal;
+
+  @override
+  Widget build(BuildContext context) {
+    final store = RegisterScope.of(context);
+    final saved = store.register.settings.maxRecoveryPercent;
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'Your saved limit is $saved%. For an employee, deductions and '
+              'advance together may take at most $legalDeductionCapPercent% of '
+              'the wages in one payment ($legalDeductionCapSource). Keep '
+              '$saved% only if your weavers are self-employed.',
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton(
+              onPressed: () async {
+                await store.apply(
+                  (r) => r.copyWith(
+                    settings: r.settings.copyWith(
+                      maxRecoveryPercent: legalDeductionCapPercent,
+                    ),
+                  ),
+                );
+                onUseLegal();
+              },
+              child: const Text('Use $legalDeductionCapPercent%'),
+            ),
+          ],
         ),
       ),
     );

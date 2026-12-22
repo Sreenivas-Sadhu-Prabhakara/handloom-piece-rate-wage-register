@@ -51,7 +51,7 @@
         <p><strong>Registers each weaver</strong> with their village, phone, 12-digit <strong>e-Shram UAN</strong> and <strong>Pehchan</strong> handloom weaver ID. The UAN is checked for shape and printed masked on slips (<code>XXXX XXXX 9012</code>); two weavers cannot share one.</p>
         <p><strong>Keeps a list of designs</strong> with their piece rate &mdash; per saree or per metre &mdash; and, optionally, how much yarn one unit takes and how many loom days it takes.</p>
         <p><strong>Writes the register</strong>: yarn issued and returned, pieces received (with a deduction and reason for a defective lot), and cash advances. The rate is copied onto each receipt, so changing a rate later never rewrites what was already earned.</p>
-        <p><strong>Computes what is due</strong>: rate &times; quantity for every unpaid lot, less quality deductions, less advance recovery &mdash; capped at a percentage of earnings you set &mdash; and shows the advance still owed and the yarn still with the weaver.</p>
+        <p><strong>Computes what is due</strong>: rate &times; quantity for every unpaid lot, less quality deductions, less advance recovery. The two together stop at a percentage of the gross wages: 50% unless you change it, which is the legal limit for employees. It then shows the advance still owed and the yarn still with the weaver.</p>
         <p><strong>Records the payment and prints a slip</strong> with a running slip number, every lot, the deductions, the net in figures and in words, and lines for both signatures. Paid lines are locked; the slip can be reprinted exactly as it was.</p>
         <p><strong>Checks piece rates against a daily minimum wage</strong> that you enter: a design paid ₹1,800 that takes 4.5 loom days pays ₹400 a day, and the app says whether that is above or below your figure and what rate would meet it.</p>
 
@@ -60,8 +60,8 @@
         <ul>
           <li>Gross: ₹3,600.00 + ₹557.38 (12.25 &times; ₹45.50 = ₹557.375, rounded half-up) = <strong>₹4,157.38</strong></li>
           <li>Earned after the ₹100 deduction: <strong>₹4,057.38</strong></li>
-          <li>Advance recovery allowed at a 50% cap: up to ₹2,028.69; the master weaver chooses <strong>₹2,000.00</strong></li>
-          <li>Net paid: <strong>₹2,057.38</strong>; advance still owed: ₹1,000.00</li>
+          <li>Deductions and advance recovery together may take 50% of the gross wages: ₹2,078.69. The deduction already takes ₹100, so the advance recovered is <strong>₹1,978.69</strong></li>
+          <li>Net paid: <strong>₹2,078.69</strong>; advance still owed: ₹1,021.31</li>
           <li>Yarn with Lakshmi: 2.000 &minus; 2 &times; 0.450 &minus; 12.25 &times; 0.080 = <strong>0.120&nbsp;kg</strong></li>
           <li>Standard loom days: 9.00 + 3.06 = 12.06, so about ₹336.43 a day &mdash; flagged if the minimum you entered is higher. (The minimum wage here is your figure, not a value the app supplies.)</li>
         </ul>
@@ -83,13 +83,13 @@ Pehchan ID: PH-2023-0042
 ------------------------------------------
 Gross wages                      ₹4,157.38
 Quality deductions                -₹100.00
-Advance recovered               -₹2,000.00
+Advance recovered               -₹1,978.69
 ==========================================
-NET PAID (Cash)                  ₹2,057.38
-Rupees two thousand fifty-seven and thirty-eight paise only
+NET PAID (Cash)                  ₹2,078.69
+Rupees two thousand seventy-eight and sixty-nine paise only
 ==========================================
 Advance before                   ₹3,000.00
-Advance still owed               ₹1,000.00
+Advance still owed               ₹1,021.31
 Yarn with weaver                  0.120 kg
 
 Received by: ____________
@@ -100,8 +100,8 @@ Paid by:     ____________</code></pre>
         <ul>
           <li><strong>e-Shram</strong> (Ministry of Labour and Employment) &mdash; the 12-digit UAN is recorded and shape-checked. The app does not register anyone or look anything up on the portal.</li>
           <li><strong>Pehchan</strong> card for handloom weavers (Office of the Development Commissioner for Handlooms) &mdash; recorded as printed on the card; no format is assumed.</li>
-          <li><strong>Minimum Wages Act, 1948 / Code on Wages, 2019</strong> &mdash; minimum rates are notified by each state and differ by work and zone, so the daily minimum is a figure you enter (<em>check current rules</em>). The app only compares.</li>
-          <li><strong>Limits on deductions and advance recovery</strong> &mdash; the share of a payment that may go to the advance is a setting (50% by default). Check the rules that apply to your weavers.</li>
+          <li><strong>Code on Wages, 2019</strong> (in force since 21 November 2025, when it replaced the Minimum Wages Act, 1948) &mdash; minimum rates are notified by each state and differ by work and zone, so the daily minimum is a figure you enter (<em>check current rules</em>). The app only compares.</li>
+          <li><strong>Code on Wages, 2019, section 18</strong> &mdash; in one wage period, all deductions and advance recovery together may take at most 50% of an employee&rsquo;s wages; the rest waits for a later payment (<a href="https://www.taxmann.com/post/blog/wages-central-rules-2026-code-on-wages-chapter-wise-guide/">source</a>). The app treats each payment as one wage period and warns when deductions alone pass the limit. A self-employed outworker is not covered by this limit, so the percentage is a setting.</li>
           <li><strong>Handloom welfare schemes</strong> (for example the Handloom Weavers&rsquo; Comprehensive Welfare Scheme) &mdash; the weaver roll export lists each weaver with their IDs for an enrolment drive. The app does not decide eligibility.</li>
         </ul>
 
@@ -127,7 +127,7 @@ flutter build apk --release</code></pre>
         <div class="feat"><h3>Weaver roll with IDs</h3><p>e-Shram UAN and Pehchan ID per weaver, masked on slips, exportable for welfare-scheme drives.</p></div>
         <div class="feat"><h3>Yarn accounted for</h3><p>Issued, returned and consumed by each design's norm &mdash; so you can see who is holding yarn.</p></div>
         <div class="feat"><h3>Pieces or metres</h3><p>Per-saree or per-metre rates, with exact paise arithmetic and defect deductions per lot.</p></div>
-        <div class="feat"><h3>Advances netted fairly</h3><p>Recovery capped at the share you set, and lowerable at payment time.</p></div>
+        <div class="feat"><h3>Advances netted fairly</h3><p>Deductions and recovery together stop at half the wages by default. You can recover less at payment time.</p></div>
         <div class="feat"><h3>Numbered slips</h3><p>Plain text that prints on a thermal roll or goes out by WhatsApp. Reprints match the original.</p></div>
         <div class="feat"><h3>Minimum-wage check</h3><p>Each design's rate, and each payment, compared with the daily minimum you enter.</p></div>
       </div>

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../domain/export.dart';
 import '../domain/money.dart';
+import '../domain/register.dart';
 import 'app_scope.dart';
 import 'common.dart';
 
@@ -71,14 +72,24 @@ class _SettingsScreenState extends State<SettingsScreen> {
             onChanged: changed,
           ),
           const SizedBox(height: 14),
+          if (HighCapNotice.isNeeded(r.settings)) ...[
+            HighCapNotice(
+              onUseLegal: () {
+                if (!mounted) return;
+                setState(() => _cap.text = '$legalDeductionCapPercent');
+              },
+            ),
+            const SizedBox(height: 14),
+          ],
           TextField(
             controller: _cap,
             decoration: InputDecoration(
-              labelText: 'Most of one payment that may recover advances, %',
+              labelText: 'Deductions and advance together, at most % of wages',
               helperText:
-                  'Your choice; 50 by default. Check the rules that apply to '
-                  'you.',
-              helperMaxLines: 3,
+                  'For employees the law allows at most '
+                  '$legalDeductionCapPercent% ($legalDeductionCapSource). It '
+                  'does not cover a weaver who is self-employed.',
+              helperMaxLines: 5,
               errorText: capOk ? null : 'A whole number from 0 to 100',
             ),
             keyboardType: TextInputType.number,
