@@ -97,6 +97,35 @@ void main() {
     });
   });
 
+  test('a saved share other than 50% keeps the meaning it was saved with', () {
+    Settlement at(int percent, int deduction) => settle(
+      Register(settings: Settings(maxRecoveryPercent: percent))
+          .withWeaver(lakshmi)
+          .withEntry(
+            const Advance(
+              id: 'a',
+              weaverId: 'w1',
+              date: '2026-12-01',
+              amountPaise: 500000,
+            ),
+          )
+          .withEntry(receiptOf(saree, 100, id: 'r', deductionPaise: deduction)),
+      'w1',
+    );
+
+    // 20% of the ₹1,300 earned; the law's ₹900 less ₹500 is higher.
+    expect(at(20, 50000).recoveryPaise, 26000);
+    // ₹500 is more than 20% of gross but under the law's 50%: no warning.
+    expect(at(20, 50000).deductionOverCapPaise, 0);
+    // The law's limit is the lower one here: ₹900 less ₹800.
+    expect(at(20, 80000).recoveryPaise, 10000);
+    expect(at(20, 90001).recoveryPaise, 0);
+    expect(at(20, 90001).deductionOverCapPaise, 1);
+    // Above 50% is for self-employed weavers: 70% of the ₹1,300 earned.
+    expect(at(70, 50000).recoveryPaise, 91000);
+    expect(at(70, 100000).deductionOverCapPaise, 0);
+  });
+
   test('a payment saved under the old cap opens and reprints unchanged', () {
     // Written by the published version: ₹100 deducted, then 50% of the rest.
     final json = workedExample().toJson();

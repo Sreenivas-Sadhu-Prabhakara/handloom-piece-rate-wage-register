@@ -133,26 +133,24 @@ class FormPage extends StatelessWidget {
   }
 }
 
-/// Shown when quality deductions alone pass the cap. The app does not lower
+/// Shown when quality deductions alone pass the legal limit. The app does not lower
 /// them itself: which lot to change is the user's decision.
 class DeductionOverCapWarning extends StatelessWidget {
-  const DeductionOverCapWarning({
-    required this.overPaise,
-    required this.capPercent,
-    super.key,
-  });
+  const DeductionOverCapWarning({required this.overPaise, super.key});
 
   final int overPaise;
-  final int capPercent;
 
   @override
   Widget build(BuildContext context) => Text(
     'Quality deductions alone are ${formatRupees(overPaise)} over the '
-    '$capPercent% limit on gross wages. For an employee, that part must wait '
+    '$legalDeductionCapPercent% limit on gross wages. For an employee, that '
+    'part must wait '
     'for a later payment ($legalDeductionCapSource). Before paying: delete the '
     'lot and receive it again with a deduction ${formatRupees(overPaise)} '
-    'lower (spread it if there are several), then enter '
-    '${formatRupees(overPaise)} as an advance so it is recovered later.',
+    'lower (spread it if there are several). The lot is then priced at the '
+    'design’s rate today, so check that rate first. Then enter '
+    '${formatRupees(overPaise)} as an advance, with the note “deduction '
+    'carried forward”, so it is recovered later.',
     style: TextStyle(color: Theme.of(context).colorScheme.error),
   );
 }

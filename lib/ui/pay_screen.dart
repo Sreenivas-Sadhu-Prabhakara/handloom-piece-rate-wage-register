@@ -85,6 +85,9 @@ class _PayScreenState extends State<PayScreen> {
               }
             },
       children: [
+        // First, so it is seen before the Pay button below the scroll.
+        if (full.deductionOverCapPaise > 0)
+          DeductionOverCapWarning(overPaise: full.deductionOverCapPaise),
         Card(
           child: Padding(
             padding: const EdgeInsets.all(16),
@@ -120,11 +123,6 @@ class _PayScreenState extends State<PayScreen> {
             ),
           ),
         ),
-        if (full.deductionOverCapPaise > 0)
-          DeductionOverCapWarning(
-            overPaise: full.deductionOverCapPaise,
-            capPercent: r.settings.maxRecoveryPercent,
-          ),
         if (HighCapNotice.isNeeded(r.settings))
           HighCapNotice(
             onUseLegal: () {
@@ -142,11 +140,10 @@ class _PayScreenState extends State<PayScreen> {
             decoration: InputDecoration(
               labelText: 'Advance to recover now, ₹',
               helperText:
-                  'At most ${formatRupees(full.maxRecoveryPaise)}. Deductions '
-                  'and advance together stay within '
-                  '${r.settings.maxRecoveryPercent}% of gross wages (set in '
-                  'settings).',
-              helperMaxLines: 4,
+                  'At most ${formatRupees(full.maxRecoveryPaise)}: '
+                  '${recoveryLimits(r.settings.maxRecoveryPercent)}.',
+              helperMaxLines: 5,
+              errorMaxLines: 5,
               errorText: recoveryError,
             ),
             keyboardType: const TextInputType.numberWithOptions(decimal: true),

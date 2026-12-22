@@ -86,9 +86,10 @@ class Settings {
   /// and the minimum-wage check is skipped.
   final int minDailyWagePaise;
 
-  /// The most of one payment's gross wages that quality deductions and advance
-  /// recovery together may take, in percent. Defaults to the limit for
-  /// employees; the user may set another for self-employed weavers.
+  /// The most of one payment that may go to recovering advances, as a
+  /// percentage of what the weaver earned in it. Up to
+  /// [legalDeductionCapPercent] that legal limit applies on top; a higher
+  /// number, for self-employed weavers, turns it off.
   final int maxRecoveryPercent;
 
   /// The number the next payment slip will carry.

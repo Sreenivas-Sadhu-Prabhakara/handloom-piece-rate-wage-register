@@ -36,8 +36,9 @@ class Settlement {
   /// Advance owed by the weaver before this payment.
   final int advanceOutstandingPaise;
 
-  /// The most of this payment that may go to the advance: the lesser of the
-  /// advance owed and what the cap on [grossPaise] leaves after deductions.
+  /// The most of this payment that may go to the advance: the least of the
+  /// advance owed, the user's share of [earnedPaise], and what the legal limit
+  /// on [grossPaise] leaves after deductions.
   final int maxRecoveryPaise;
 
   /// What this payment actually recovers.
@@ -47,8 +48,8 @@ class Settlement {
   /// `0` when any design has no norm set.
   final int standardDaysCenti;
 
-  /// How far [deductionPaise] alone passes the cap. The deductions are not
-  /// lowered here: the user is told to carry this much to a later payment.
+  /// How far [deductionPaise] alone passes the legal limit. The deductions are
+  /// not lowered here: the user is told to carry this much to a later payment.
   final int deductionOverCapPaise;
 
   int get earnedPaise => grossPaise - deductionPaise;
@@ -61,6 +62,16 @@ class Settlement {
       ? null
       : (earnedPaise * 100 + standardDaysCenti ~/ 2) ~/ standardDaysCenti;
 }
+
+/// The limits [settle] puts on advance recovery, in words.
+String recoveryLimits(int capPercent) => [
+  if (capPercent != legalDeductionCapPercent)
+    'the advance can take at most $capPercent% of what was earned (set in '
+        'settings)',
+  if (capPercent <= legalDeductionCapPercent)
+    'deductions and advance together can take at most '
+        '$legalDeductionCapPercent% of gross wages',
+].join(', and ');
 
 /// Works out what one weaver is owed now.
 ///
@@ -79,11 +90,16 @@ Settlement settle(Register register, String weaverId, {int? recoveryPaise}) {
   }
   final owed = register.advanceOutstanding(weaverId);
   final capPercent = register.settings.maxRecoveryPercent.clamp(0, 100);
-  // Floor, so the cap is never exceeded by a rounding paisa.
-  final leftUnderCap = gross * capPercent ~/ 100 - deduction;
-  final maxRecovery = owed <= 0 || leftUnderCap <= 0
+  // Floors, so no limit is ever exceeded by a rounding paisa.
+  final share = (gross - deduction) * capPercent ~/ 100;
+  final underLaw = gross * legalDeductionCapPercent ~/ 100 - deduction;
+  // A share above the legal limit is the user's choice for self-employed
+  // weavers, whom that limit does not cover.
+  final lawApplies = capPercent <= legalDeductionCapPercent;
+  final allowed = lawApplies && underLaw < share ? underLaw : share;
+  final maxRecovery = owed <= 0 || allowed <= 0
       ? 0
-      : (owed < leftUnderCap ? owed : leftUnderCap);
+      : (owed < allowed ? owed : allowed);
   final recovery = recoveryPaise ?? maxRecovery;
   if (recovery < 0) {
     throw const RegisterException('Recovery cannot be negative.');
@@ -92,8 +108,7 @@ Settlement settle(Register register, String weaverId, {int? recoveryPaise}) {
     throw RegisterException(
       owed <= 0
           ? 'There is no advance to recover.'
-          : 'Deductions and advance together can take at most $capPercent% '
-                'of the gross wages.',
+          : 'Too much: ${recoveryLimits(capPercent)}.',
     );
   }
   return Settlement(
@@ -105,7 +120,7 @@ Settlement settle(Register register, String weaverId, {int? recoveryPaise}) {
     maxRecoveryPaise: maxRecovery,
     recoveryPaise: recovery,
     standardDaysCenti: daysKnown ? days : 0,
-    deductionOverCapPaise: leftUnderCap < 0 ? -leftUnderCap : 0,
+    deductionOverCapPaise: lawApplies && underLaw < 0 ? -underLaw : 0,
   );
 }
 

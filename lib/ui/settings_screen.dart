@@ -84,12 +84,15 @@ class _SettingsScreenState extends State<SettingsScreen> {
           TextField(
             controller: _cap,
             decoration: InputDecoration(
-              labelText: 'Deductions and advance together, at most % of wages',
+              labelText: 'Most of one payment that may recover advances, %',
               helperText:
-                  'For employees the law allows at most '
-                  '$legalDeductionCapPercent% ($legalDeductionCapSource). It '
-                  'does not cover a weaver who is self-employed.',
-              helperMaxLines: 5,
+                  'Counted on what was earned after quality deductions. For '
+                  'employees the law also stops deductions and advance '
+                  'together at $legalDeductionCapPercent% of gross wages '
+                  '($legalDeductionCapSource). The app keeps to that unless '
+                  'you enter more than $legalDeductionCapPercent; do so only '
+                  'for self-employed weavers.',
+              helperMaxLines: 9,
               errorText: capOk ? null : 'A whole number from 0 to 100',
             ),
             keyboardType: TextInputType.number,

@@ -116,8 +116,8 @@ void main() {
       );
       await tapText(tester, 'Lakshmi');
       await tapText(tester, 'Pay and print slip');
-      // 70% of ₹4,157.38 less ₹100 = ₹2,810.16, still the saved choice.
-      expect(find.text('2810.16'), findsOneWidget);
+      // 70% of the ₹4,057.38 earned = ₹2,840.16, as the saved choice always was.
+      expect(find.text('2840.16'), findsOneWidget);
       expect(find.textContaining('Your saved limit is 70%'), findsOneWidget);
       expect(store.register.settings.maxRecoveryPercent, 70);
 
@@ -164,9 +164,14 @@ void main() {
       findsOneWidget,
     );
     await tapText(tester, 'Pay and print slip');
+    final warning = find.textContaining(
+      'Quality deductions alone are ₹300.00 over the 50%',
+    );
+    expect(warning, findsOneWidget);
+    // Above the figures, so it is on screen while the Pay button is.
     expect(
-      find.textContaining('Quality deductions alone are ₹300.00 over the 50%'),
-      findsOneWidget,
+      tester.getTopLeft(warning).dy,
+      lessThan(tester.getTopLeft(find.text('Gross wages')).dy),
     );
   });
 }
